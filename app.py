@@ -1158,11 +1158,14 @@ def criar_cartaz_pdf(
     # formatos, com no máximo um campo extra — os campos extras ficam
     # entre o produto e o valor. Com os dois campos extras, o nome volta
     # para uma linha só (quando cabe), para sobrar espaço e o valor
-    # manter o tamanho. Vale tanto para o nome que caberia em uma linha
-    # só quanto para o que ocuparia três linhas. A divisão é equilibrada
-    # pela largura das duas partes e, se não couber com a fonte atual,
-    # a fonte encolhe até caber em duas linhas.
-    if len(linhas_nome) != 2 and len(nome_prod.split()) > 1 and n_extras < 2:
+    # manter o tamanho. No deitado com dobra, o nome também volta para
+    # uma linha só: a faixa da dobra come o espaço entre o nome e o
+    # valor, e com o nome em duas linhas a observação ficava em cima
+    # do "De:" e do "POR APENAS". Vale tanto para o nome que caberia em
+    # uma linha só quanto para o que ocuparia três linhas. A divisão é
+    # equilibrada pela largura das duas partes e, se não couber com a
+    # fonte atual, a fonte encolhe até caber em duas linhas.
+    if len(linhas_nome) != 2 and len(nome_prod.split()) > 1 and n_extras < 2 and not (eh_horizontal and tem_dobra):
         palavras_nome = nome_prod.split(" ")
         while tam_nome > tam_nome_minimo:
             melhor_divisao = None
@@ -1180,6 +1183,15 @@ def criar_cartaz_pdf(
                 linhas_nome = [melhor_divisao[2], melhor_divisao[3]]
                 break
             tam_nome = max(tam_nome_minimo, int(tam_nome * 0.95))
+
+    if eh_horizontal and tem_dobra and len(linhas_nome) > 1:
+        # No deitado com dobra, o nome encolhe até caber em uma linha só:
+        # a faixa da dobra já come o espaço entre o nome e o valor, e com
+        # o nome em duas linhas os campos extras e o valor não cabiam sem
+        # sobreposição, mesmo com o valor no mínimo.
+        while len(linhas_nome) > 1 and tam_nome > tam_nome_minimo:
+            tam_nome = max(tam_nome_minimo, int(tam_nome * 0.95))
+            linhas_nome = montar_linhas_centralizadas(c, nome_prod, f_produto, tam_nome, largura_caixa)
 
     y_nome_inicial = topo_util - altura_topo - espaco_pos_imagem - tam_nome
     passo_fixo_nome = int(tam_nome * 1.22)
@@ -1403,8 +1415,10 @@ def criar_cartaz_pdf(
     # o campo cabe no espaço vazio entre o nome e o valor sem encolher
     # o valor: não aplica o ajuste automático de encolhimento nesse caso.
     # Com limite, o "De:" sobe e o ajuste continua necessário para não
-    # sobrepor o campo extra.
-    if y_topo_limite_preco < topo_bloco_preco and topo_bloco_preco > limite_superior_preco and not (eh_horizontal and n_extras <= 1 and not tem_limite):
+    # sobrepor o campo extra. Com dobra, o ajuste sempre é aplicado:
+    # a faixa da dobra reduz o espaço vazio, e sem ele o valor ficava
+    # em cima do nome e da observação.
+    if y_topo_limite_preco < topo_bloco_preco and topo_bloco_preco > limite_superior_preco and not (eh_horizontal and n_extras <= 1 and not tem_limite and not tem_dobra):
         disponivel = max(1, y_topo_limite_preco - limite_superior_preco)
         necessario = max(1, topo_bloco_preco - limite_superior_preco)
         fator_ajuste = max(0.55, min(1.0, disponivel / float(necessario)))
