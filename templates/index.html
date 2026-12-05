@@ -6,7 +6,1390 @@
   <title>Gerador de Cartaz SyncSorte</title>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
+    :root {<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Cartaz SyncSorte</title>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
     :root {
+      --header-h: 58px;
+      --footer-h: 36px;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--header-h);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 24px; background: #1e293b; border-bottom: 1px solid #334155;
+    }
+    header .titulo { font-weight: 700; font-size: 1.05rem; }
+    header .acoes { display: flex; gap: 12px; align-items: center; font-size: 0.9rem; }
+    header a { color: #facc15; text-decoration: none; font-weight: 600; }
+
+    .container {
+      max-width: 1180px;
+      height: calc(100vh - var(--header-h) - var(--footer-h));
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .painel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    /* Rolagem exclusiva no painel do formulário */
+    .painel-form {
+      height: 100%;
+      overflow-y: auto;
+      padding-bottom: 28px;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #0f172a;
+    }
+    .painel-form::-webkit-scrollbar {
+      width: 8px;
+    }
+    .painel-form::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 8px;
+    }
+    .painel-form::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 8px;
+    }
+
+    /* Pré-visualização sempre visível no desktop (avulso e planilha) */
+    .painel-preview {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    h2 { margin: 0 0 14px; font-size: 1.1rem; }
+    .campo { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 4px; }
+    input[type="text"], select, input[type="file"] {
+      width: 100%; padding: 9px 10px; border-radius: 8px;
+      border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.9rem;
+    }
+    .dica-campo {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    /* Grade visual com miniaturas compactas no formato real de cada imagem */
+    .grade-fundos {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .thumb-fundo {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      width: auto;
+      min-width: 44px;
+      max-width: 104px;
+      padding: 4px;
+      border-radius: 8px;
+      border: 2px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.65rem;
+      line-height: 1.1;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .thumb-fundo img {
+      width: auto;
+      height: auto;
+      max-width: 92px;
+      max-height: 76px;
+      object-fit: contain;
+      border-radius: 4px;
+      display: block;
+      background: #1e293b;
+    }
+    .thumb-fundo span {
+      max-width: 92px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .thumb-fundo.ativo {
+      border-color: #eab308;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
+      color: #facc15;
+    }
+
+    .caixa-forma {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px; margin: 12px 0;
+    }
+    .linha-cor {
+      display: flex; gap: 10px; align-items: center; margin-top: 6px;
+    }
+    input[type="color"] {
+      width: 52px; height: 38px; padding: 2px; border-radius: 8px;
+      border: 1px solid #475569; background: #1e293b; cursor: pointer; flex-shrink: 0;
+    }
+    .planilha-cores {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+    }
+    .swatch {
+      width: 26px; height: 26px; border-radius: 6px; padding: 0;
+      border: 2px solid rgba(255,255,255,0.22); cursor: pointer;
+    }
+    .swatch.ativa {
+      border-color: #ffffff; transform: scale(1.08);
+    }
+    .botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      padding: 10px 14px; border-radius: 8px; border: 0; font-weight: 700;
+      cursor: pointer; font-size: 0.88rem;
+    }
+    .btn-amarelo { background: #eab308; color: #0f172a; }
+    .btn-azul { background: #3b82f6; color: #fff; }
+    .btn-verde { background: #22c55e; color: #052e16; }
+    .btn-imprimir { background: #e2e8f0; color: #0f172a; }
+
+    .preview-topo {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; flex-shrink: 0;
+    }
+    .preview-topo h2 { margin: 0; }
+    .status-preview { font-size: 0.8rem; color: #94a3b8; }
+
+    .preview-box {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    body.modo-planilha .preview-box {
+      cursor: default;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .dica-clique-preview {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #facc15;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      pointer-events: none;
+    }
+    .msg-erro { color: #fca5a5; font-size: 0.9rem; text-align: center; }
+    .abas { display: flex; gap: 8px; margin-bottom: 16px; }
+    .aba { padding: 8px 12px; border-radius: 8px; background: #0f172a; color: #94a3b8; border: 1px solid #334155; }
+    .aba.ativa { background: #eab308; color: #0f172a; border-color: #eab308; }
+    .secao { display: none; }
+    .secao.ativa { display: block; }
+
+    footer.rodape {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--footer-h);
+      z-index: 90;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 8px 24px;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 860px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+        padding-bottom: calc(var(--footer-h) + 16px);
+      }
+      .container {
+        height: auto;
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .painel-form,
+      .painel-preview {
+        height: auto;
+        overflow: visible;
+        padding-bottom: 20px;
+      }
+      .preview-box {
+        min-height: 400px;
+      }
+      .preview-box img {
+        max-height: 620px;
+      }
+    }
+  </style>
+</head>
+<body class="modo-avulso">
+  <header>
+    <div class="titulo">Gerador de Cartaz SyncSorte</div>
+    <div class="acoes">
+      <span>{{ usuario }}</span>
+      <a href="/logout">Sair</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="painel painel-form">
+      <div class="abas">
+        <button type="button" class="aba ativa" data-aba="avulso">Cartaz Avulso</button>
+        <button type="button" class="aba" data-aba="planilha">Planilha (.xlsx)</button>
+      </div>
+
+      <div class="campo">
+        <label for="formato">Formato do Cartaz</label>
+        <select id="formato">
+          <option value="vertical">Vertical (Retrato)</option>
+          <option value="vertical_dobra">Vertical com Dobra (4 cm)</option>
+          <option value="horizontal">Horizontal (Paisagem)</option>
+          <option value="horizontal_dobra">Horizontal com Dobra (4 cm)</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="fundo_preset">Fundo Pronto (fixo durante a edição da planilha)</label>
+        <select id="fundo_preset">
+          <option value="">-- Nenhum / Usar Upload --</option>
+        </select>
+        <div id="grade-fundos-prontos" class="grade-fundos" aria-label="Miniaturas dos fundos prontos"></div>
+      </div>
+
+      <div class="campo">
+        <label for="fundo_file">Ou Enviar Imagem de Fundo</label>
+        <input id="fundo_file" type="file" accept=".jpg,.jpeg,.png,.webp" />
+        <span class="dica-campo">Formatos: JPG, PNG ou WebP. Recomendado: 1240×1754 px (retrato) ou 1754×1240 px (paisagem), até 5 MB.</span>
+      </div>
+
+      <div class="caixa-forma">
+        <div class="campo" style="margin-bottom:8px;">
+          <label for="forma_valor">Forma geométrica do valor</label>
+          <select id="forma_valor">
+            <option value="nenhuma">Nenhuma</option>
+            <option value="paralelogramo">Paralelogramo</option>
+            <option value="retangulo">Retângulo</option>
+            <option value="retangulo_arredondado">Retângulo Arredondado</option>
+            <option value="pilula">Pílula / Cápsula</option>
+            <option value="estrela_20_pontas">Estrela (20 pontas)</option>
+          </select>
+        </div>
+
+        <label for="cor_forma_picker">Paleta de cores do destaque do valor</label>
+        <div class="linha-cor">
+          <input id="cor_forma_picker" type="color" value="#FFD700" title="Escolher cor personalizada" />
+          <input id="cor_forma_hex" type="text" value="#FFD700" maxlength="9" placeholder="#FFD700" />
+        </div>
+        <div id="planilha-cores" class="planilha-cores" aria-label="Paleta de cores"></div>
+      </div>
+
+      <!-- ABA AVULSO -->
+      <div id="sec-avulso" class="secao ativa">
+        <h2>Dados do Cartaz Avulso</h2>
+        <div class="campo">
+          <label for="descricao_produtos">Nome do Produto</label>
+          <input id="descricao_produtos" type="text" placeholder="Ex: Arroz Agulhinha Tipo 1 5kg" maxlength="120" />
+          <span id="contador-nome" class="dica-campo">0/60</span>
+        </div>
+        <div class="campo">
+          <label for="preco_normal">Preço "De" (opcional)</label>
+          <input id="preco_normal" type="text" placeholder="Ex: 29,90" />
+        </div>
+        <div class="campo">
+          <label for="preco_oferta">Preço "Por"</label>
+          <input id="preco_oferta" type="text" placeholder="Ex: 24,90" />
+        </div>
+        <div class="campo">
+          <div style="display: flex; gap: 18px; flex-wrap: wrap;">
+            <label><input id="fracionar" type="checkbox" /> Fracionar</label>
+            <label><input id="dividido_por" type="checkbox" /> Dividido por</label>
+          </div>
+          <div id="dividido-por-opcoes" style="display: none; margin-top: 6px;">
+            <label for="dividido_por_valor">Dividir por</label>
+            <input id="dividido_por_valor" type="number" min="2" step="1" value="10" />
+            <span class="dica-campo">O valor digitado continua no lugar da oferta; só a frase da observação extra mostra o valor dividido.</span>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="unidade_medida">Unidade de Medida</label>
+          <select id="unidade_medida" name="unidade_medida">
+            <option value="" selected>Sem unidade</option>
+            <option value="un">un</option>
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+            <option value="L">L</option>
+            <option value="mL">mL</option>
+            <option value="cx">cx</option>
+            <option value="pct">pct</option>
+            <option value="dz">dz</option>
+            <option value="par">par</option>
+            <option value="fd">fd</option>
+            <option value="m">m</option>
+            <option value="cm">cm</option>
+            <option value="m²">m²</option>
+            <option value="m³">m³</option>
+          </select>
+          <span class="dica-campo">É só escolher. A sigla já sai no formato certo (kg, L, mL, un...).</span>
+        </div>
+        <div class="campo">
+          <label for="campo_extra">Leve X Por: (opcional)</label>
+          <input id="campo_extra" type="text" placeholder="Ex: 3" />
+          <span class="dica-campo">Digite só a quantidade. Ex: 3 ou 3 UNIDADES — o cartaz já inclui “LEVE” e “POR:”.</span>
+        </div>
+        <div class="campo">
+          <label for="observacao_extra">Observação Extra (abaixo de Leve Por, opcional)</label>
+          <input id="observacao_extra" type="text" placeholder="Ex: cada unidade sai por R$ 8,30" />
+        </div>
+        <div class="campo">
+          <label for="limite_por_cliente">Limite por Cliente (opcional)</label>
+          <input id="limite_por_cliente" type="text" placeholder="Ex: 2" />
+          <span class="dica-campo">Digite só a quantidade. Ex: 2 — o cartaz já inclui “LIMITE DE:” e “POR CLIENTE”.</span>
+        </div>
+        <div class="campo">
+          <label for="validade">Validade (DD/MM/AAAA ou INICIO:FIM)</label>
+          <input id="validade" type="text" placeholder="Ex: 25/11/2026:30/11/2026" />
+        </div>
+        <div class="campo">
+          <label for="observacao">Observação / Rodapé</label>
+          <input id="observacao" type="text" value="ou até enquanto durar o estoque" />
+        </div>
+        <div class="botoes">
+          <button type="button" class="btn-azul" onclick="atualizarPreviewAvulso()">Pré-visualizar</button>
+          <button type="button" class="btn-verde" onclick="baixarAvulso()">Baixar PDF</button>
+          <button type="button" class="btn-imprimir" onclick="imprimirAvulso()">Imprimir</button>
+          <button type="button" class="btn-imprimir" onclick="limparAvulso()">Limpar</button>
+        </div>
+      </div>
+
+      <!-- ABA PLANILHA -->
+      <div id="sec-planilha" class="secao">
+        <h2>Gerar a partir de Planilha (.xlsx)</h2>
+        <div class="campo">
+          <label for="planilha_file">Arquivo Excel (.xlsx)</label>
+          <input id="planilha_file" type="file" accept=".xlsx,.xls" />
+          <span class="dica-campo">Colunas esperadas: codigo, descricao_produtos, preco_normal, preco_oferta, unidade_medida, campo_extra, observacao_extra, limite_por_cliente, validade, observacao.</span>
+        </div>
+        <div class="campo">
+          <label for="codigo_produto">Código(s) Editado(s) / Selecionado(s)</label>
+          <input id="codigo_produto" type="text" placeholder="Ex: 101 ou 101, 102, 103" />
+          <span class="dica-campo">Se informar código(s), apenas a parte editada/selecionada será gerada ou impressa com o fundo fixo.</span>
+        </div>
+        <div class="botoes">
+          <button type="button" class="btn-azul" onclick="atualizarPreviewPlanilha()">Prévia por Código</button>
+          <button type="button" class="btn-amarelo" onclick="baixarUnicoPlanilha()">PDF do Código</button>
+          <button type="button" class="btn-imprimir" onclick="imprimirUnicoPlanilha()">Imprimir Código</button>
+          <button type="button" class="btn-imprimir" onclick="imprimirTodosPlanilha()">Imprimir Editados / Todos</button>
+          <button type="button" class="btn-verde" onclick="baixarLoteZip()">Baixar Lote (.ZIP)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="painel painel-preview">
+      <div class="preview-topo">
+        <h2>Pré-visualização</h2>
+        <span id="status-preview" class="status-preview">Atualiza automaticamente</span>
+      </div>
+      <div id="preview-box" class="preview-box" title="Clique para alternar o fundo pronto">
+        <span style="color:#94a3b8;">Digite os dados ao lado para visualizar o cartaz.</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="rodape">
+    <span>Desenvolvido: Paulo Rodrigo</span>
+  </footer>
+
+  <script>
+    const FUNDO_PADRAO = "ofertas.png";
+    const ROTA_IMAGEM_FUNDO = "/fundos/";
+    const ROTAS_ALTERNATIVAS_FUNDO = [
+      "/fundos/",
+      "/fundos_prontos/",
+      "/static/fundos_prontos/",
+      "/api/fundos/",
+    ];
+
+    let abaAtual = "avulso";
+    let timerPreviewAvulso = null;
+    let controllerPreviewAvulso = null;
+    let seqPreviewAvulso = 0;
+    let ultimaUrlPreview = null;
+    let emExecucaoPreview = false;
+    let pendenciaPreview = false;
+    let listaFundosDisponiveis = [];
+
+    const CORES_PLANILHA = [
+      { nome: "Amarelo Ouro", hex: "#FFD700" },
+      { nome: "Amarelo Oferta", hex: "#FACC15" },
+      { nome: "Laranja", hex: "#F97316" },
+      { nome: "Rosa", hex: "#EC4899" },
+      { nome: "Roxo", hex: "#8B5CF6" },
+      { nome: "Azul", hex: "#3B82F6" },
+      { nome: "Ciano", hex: "#06B6D4" },
+      { nome: "Preto", hex: "#111827" },
+      { nome: "Cinza", hex: "#64748B" },
+    ];
+
+    function corFormaEhPreta(hex) {
+      const limpa = String(hex || "").trim().replace(/^#/, "").toUpperCase();
+      if (limpa.length === 3) {
+        return limpa.split("").map((c) => c + c).join("") === "000000";
+      }
+      if (limpa.length >= 6) {
+        const rgb = limpa.slice(0, 6);
+        if (rgb === "000000" || rgb === "111827") return true;
+        const r = parseInt(rgb.slice(0, 2), 16);
+        const g = parseInt(rgb.slice(2, 4), 16);
+        const b = parseInt(rgb.slice(4, 6), 16);
+        return r <= 20 && g <= 20 && b <= 20;
+      }
+      return false;
+    }
+
+    function montarPlanilhaCores() {
+      const container = document.getElementById("planilha-cores");
+      const picker = document.getElementById("cor_forma_picker");
+      const hexInput = document.getElementById("cor_forma_hex");
+      if (!container) return;
+
+      container.innerHTML = "";
+      CORES_PLANILHA.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch";
+        btn.style.background = c.hex;
+        btn.title = `${c.nome} (${c.hex})`;
+        btn.dataset.hex = c.hex.toUpperCase();
+        if (hexInput.value.trim().toUpperCase() === c.hex.toUpperCase()) {
+          btn.classList.add("ativa");
+        }
+        btn.addEventListener("click", () => {
+          picker.value = c.hex;
+          hexInput.value = c.hex.toUpperCase();
+          marcarSwatchAtiva(c.hex);
+          notificarMudancaEstilo();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function marcarSwatchAtiva(hex) {
+      const alvo = String(hex || "").trim().toUpperCase();
+      document.querySelectorAll("#planilha-cores .swatch").forEach((el) => {
+        el.classList.toggle("ativa", el.dataset.hex === alvo);
+      });
+    }
+
+    function marcarFundoAtivo(nomeArquivo) {
+      document.querySelectorAll("#grade-fundos-prontos .thumb-fundo").forEach((btn) => {
+        btn.classList.toggle("ativo", btn.dataset.nome === nomeArquivo);
+      });
+    }
+
+    function selecionarFundoPronto(nomeArquivo, dispararAtualizacao = true) {
+      const sel = document.getElementById("fundo_preset");
+      const inputFile = document.getElementById("fundo_file");
+      if (inputFile && nomeArquivo) {
+        inputFile.value = "";
+      }
+      if (sel) {
+        sel.value = nomeArquivo || "";
+      }
+      marcarFundoAtivo(nomeArquivo || "");
+      if (dispararAtualizacao) {
+        notificarMudancaEstilo();
+      }
+    }
+
+    function montarCandidatosUrl(fundo) {
+      const nome = typeof fundo === "string" ? fundo : (fundo && fundo.nome) || "";
+      const encoded = encodeURIComponent(nome);
+      const urls = [];
+
+      if (fundo && typeof fundo === "object") {
+        if (fundo.url) urls.push(fundo.url);
+        if (fundo.path) urls.push(fundo.path);
+      }
+
+      if (nome) {
+        if (!urls.includes(`${ROTA_IMAGEM_FUNDO}${encoded}`)) {
+          urls.push(`${ROTA_IMAGEM_FUNDO}${encoded}`);
+        }
+        ROTAS_ALTERNATIVAS_FUNDO.forEach((base) => {
+          const candidato = `${base}${encoded}`;
+          if (!urls.includes(candidato)) urls.push(candidato);
+        });
+      }
+
+      return urls;
+    }
+
+    function aplicarImgComFallback(img, candidatos, btn) {
+      let idx = 0;
+      if (!candidatos.length) return;
+
+      img.onload = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0 && btn) {
+          const ratio = img.naturalWidth / img.naturalHeight;
+          btn.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+          if (ratio >= 1) {
+            img.style.width = "88px";
+            img.style.height = "auto";
+            img.style.maxHeight = "72px";
+          } else {
+            img.style.height = "76px";
+            img.style.width = "auto";
+            img.style.maxWidth = "88px";
+          }
+        }
+      };
+
+      img.src = candidatos[0];
+      img.onerror = () => {
+        idx += 1;
+        if (idx < candidatos.length) {
+          img.src = candidatos[idx];
+        } else {
+          img.onerror = null;
+          img.onload = null;
+          img.style.display = "none";
+          const placeholder = document.createElement("div");
+          placeholder.textContent = "Sem imagem";
+          placeholder.style.cssText = "width:64px;height:48px;display:grid;place-items:center;font-size:0.62rem;color:#fca5a5;background:#1e293b;border-radius:4px;text-align:center;padding:3px;";
+          img.parentNode.insertBefore(placeholder, img);
+        }
+      };
+    }
+
+    function renderizarGradeFundos(fundos) {
+      const grade = document.getElementById("grade-fundos-prontos");
+      if (!grade) return;
+      grade.innerHTML = "";
+
+      fundos.forEach((f) => {
+        const nome = typeof f === "string" ? f : f.nome;
+        if (!nome) return;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "thumb-fundo";
+        btn.dataset.nome = nome;
+        btn.title = nome;
+
+        const img = document.createElement("img");
+        img.alt = nome;
+        img.loading = "lazy";
+        aplicarImgComFallback(img, montarCandidatosUrl(f), btn);
+
+        const legenda = document.createElement("span");
+        legenda.textContent = nome;
+
+        btn.appendChild(img);
+        btn.appendChild(legenda);
+        btn.addEventListener("click", () => selecionarFundoPronto(nome, true));
+        grade.appendChild(btn);
+      });
+
+      marcarFundoAtivo(document.getElementById("fundo_preset")?.value || "");
+    }
+
+    function obterCodigosSelecionados() {
+      const bruto = (document.getElementById("codigo_produto")?.value || "").trim();
+      if (!bruto) return [];
+      return bruto
+        .split(/[\s,;]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    function notificarMudancaEstilo() {
+      if (abaAtual === "avulso") {
+        agendarPreviewAvulso(220);
+      } else if (document.getElementById("planilha_file").files[0] && obterCodigosSelecionados().length > 0) {
+        atualizarPreviewPlanilha();
+      }
+    }
+
+    document.querySelectorAll(".aba").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".aba").forEach((b) => b.classList.remove("ativa"));
+        document.querySelectorAll(".secao").forEach((s) => s.classList.remove("ativa"));
+        btn.classList.add("ativa");
+        abaAtual = btn.dataset.aba;
+        document.body.classList.toggle("modo-avulso", abaAtual === "avulso");
+        document.body.classList.toggle("modo-planilha", abaAtual === "planilha");
+        document.getElementById("sec-" + abaAtual).classList.add("ativa");
+        document.querySelector(".painel-form").scrollTop = 0;
+        if (abaAtual === "avulso") {
+          agendarPreviewAvulso(180);
+        } else {
+          clearTimeout(timerPreviewAvulso);
+          if (controllerPreviewAvulso) {
+            try { controllerPreviewAvulso.abort(); } catch (e) {}
+          }
+          document.getElementById("preview-box").innerHTML =
+            '<div class="msg-erro" style="color:#94a3b8;">Nenhuma planilha carregada — selecione a planilha e informe o código.</div>';
+          definirStatusPreview("Nenhuma planilha carregada");
+        }
+      });
+    });
+
+    function definirStatusPreview(texto) {
+      const el = document.getElementById("status-preview");
+      if (el) el.textContent = texto;
+    }
+
+    async function fetchAutenticado(url, opcoes = {}) {
+      const headers = Object.assign({ "X-Requested-With": "XMLHttpRequest" }, opcoes.headers || {});
+      const res = await fetch(url, Object.assign({}, opcoes, { headers, credentials: "same-origin" }));
+      if (res.status === 401 || (res.redirected && res.url.includes("/login"))) {
+        window.location.href = "/login";
+        return null;
+      }
+      return res;
+    }
+
+    async function carregarFundos() {
+      const sel = document.getElementById("fundo_preset");
+      let nomes = [];
+
+      try {
+        const res = await fetchAutenticado("/api/fundos");
+        if (res && res.ok) {
+          const data = await res.json();
+          listaFundosDisponiveis = Array.isArray(data.fundos) ? data.fundos : [];
+          listaFundosDisponiveis.forEach((f) => {
+            const nome = typeof f === "string" ? f : f.nome;
+            if (!nome) return;
+            nomes.push(nome);
+            const opt = document.createElement("option");
+            opt.value = nome;
+            opt.textContent = nome;
+            sel.appendChild(opt);
+          });
+        }
+      } catch (e) {}
+
+      // Não inventar fundo: se o fundo padrão não veio da API, ele não
+      // entra na lista — usa-se o primeiro fundo disponível.
+      renderizarGradeFundos(listaFundosDisponiveis);
+
+      const fundoInicial = nomes.includes(FUNDO_PADRAO) ? FUNDO_PADRAO : (nomes[0] || "");
+      selecionarFundoPronto(fundoInicial, false);
+    }
+
+    function montarFormDataBase() {
+      const fd = new FormData();
+      const forma = document.getElementById("forma_valor").value;
+      const corHex = (document.getElementById("cor_forma_hex").value || "#FFD700").trim();
+      const formaPreta = corFormaEhPreta(corHex);
+
+      fd.append("formato", document.getElementById("formato").value);
+      fd.append("fundo_preset", document.getElementById("fundo_preset").value);
+      fd.append("forma_valor", forma);
+      fd.append("cor_forma_valor", corHex);
+      fd.append("fundo_paralelogramo", forma === "paralelogramo" ? "true" : "false");
+      fd.append("forma_preta", formaPreta ? "true" : "false");
+      if (formaPreta) {
+        fd.append("cor_unidade_medida", "#FFFFFF");
+      }
+
+      const fFile = document.getElementById("fundo_file").files[0];
+      if (fFile) fd.append("fundo", fFile);
+      return fd;
+    }
+
+    function preencherCamposAvulsoFormData(fd) {
+      fd.append("descricao_produtos", document.getElementById("descricao_produtos").value);
+      fd.append("preco_normal", document.getElementById("preco_normal").value);
+      fd.append("preco_oferta", document.getElementById("preco_oferta").value || "0");
+      fd.append("unidade_medida", document.getElementById("unidade_medida").value);
+      fd.append("campo_extra", document.getElementById("campo_extra").value);
+      fd.append("observacao_extra", document.getElementById("observacao_extra").value);
+      fd.append("limite_por_cliente", document.getElementById("limite_por_cliente").value);
+      fd.append("validade", document.getElementById("validade").value);
+      fd.append("observacao", document.getElementById("observacao").value);
+    }
+
+    function mostrarImagemPreview(blob) {
+      if (ultimaUrlPreview) {
+        URL.revokeObjectURL(ultimaUrlPreview);
+      }
+      ultimaUrlPreview = URL.createObjectURL(blob);
+      const dica = abaAtual === "avulso"
+        ? `<span class="dica-clique-preview">Clique para trocar o fundo</span>`
+        : `<span class="dica-clique-preview">Fundo fixo</span>`;
+      document.getElementById("preview-box").innerHTML = `
+        <img src="${ultimaUrlPreview}" alt="Prévia do cartaz" />
+        ${dica}
+      `;
+      definirStatusPreview("Atualizado");
+    }
+
+    function mostrarErroPreview(texto) {
+      document.getElementById("preview-box").innerHTML = `<div class="msg-erro">${texto}</div>`;
+      definirStatusPreview("Erro na prévia");
+    }
+
+    function agendarPreviewAvulso(delayMs = 450) {
+      if (abaAtual !== "avulso") return;
+      clearTimeout(timerPreviewAvulso);
+      definirStatusPreview("Digitando...");
+      timerPreviewAvulso = setTimeout(() => {
+        atualizarPreviewAvulso();
+      }, delayMs);
+    }
+
+    async function atualizarPreviewAvulso() {
+      if (emExecucaoPreview) {
+        pendenciaPreview = true;
+        return;
+      }
+      emExecucaoPreview = true;
+      pendenciaPreview = false;
+      const seqLocal = ++seqPreviewAvulso;
+
+      if (controllerPreviewAvulso) {
+        try { controllerPreviewAvulso.abort(); } catch (e) {}
+      }
+      controllerPreviewAvulso = new AbortController();
+      definirStatusPreview("Atualizando prévia...");
+
+      const fd = montarFormDataBase();
+      preencherCamposAvulsoFormData(fd);
+
+      try {
+        const res = await fetchAutenticado("/preview_avulso", {
+          method: "POST",
+          body: fd,
+          signal: controllerPreviewAvulso.signal,
+        });
+        if (!res) return;
+        if (seqLocal !== seqPreviewAvulso) return; // resposta antiga: ignorar
+        if (!res.ok) {
+          mostrarErroPreview(await res.text());
+          return;
+        }
+        const blob = await res.blob();
+        if (seqLocal !== seqPreviewAvulso) return; // resposta antiga: ignorar
+        mostrarImagemPreview(blob);
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (seqLocal !== seqPreviewAvulso) return;
+        mostrarErroPreview("Erro ao atualizar prévia em tempo real.");
+      } finally {
+        emExecucaoPreview = false;
+        if (pendenciaPreview) {
+          pendenciaPreview = false;
+          agendarPreviewAvulso(150);
+        } else if (seqLocal === seqPreviewAvulso) {
+          // Nunca deixar o status preso em "Digitando..."/"Atualizando prévia...".
+          const st = document.getElementById("status-preview")?.textContent || "";
+          if (st === "Atualizando prévia..." || st === "Digitando...") {
+            definirStatusPreview("Atualizado");
+          }
+        }
+      }
+    }
+
+    function imprimirBlobPdf(blob) {
+      const pdfBlob = blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" });
+      const pdfUrl = URL.createObjectURL(pdfBlob);
+      const iframe = document.createElement("iframe");
+      iframe.style.position = "fixed";
+      iframe.style.right = "0";
+      iframe.style.bottom = "0";
+      iframe.style.width = "0";
+      iframe.style.height = "0";
+      iframe.style.border = "0";
+      iframe.src = pdfUrl;
+
+      const limpar = () => {
+        setTimeout(() => {
+          URL.revokeObjectURL(pdfUrl);
+          if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        }, 60000);
+      };
+
+      iframe.onload = () => {
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch (e) {
+          window.open(pdfUrl, "_blank");
+        } finally {
+          limpar();
+        }
+      };
+
+      document.body.appendChild(iframe);
+    }
+
+    function parsePrecoPtBr(valor) {
+      const t = String(valor || "").replace("R$", "").trim();
+      if (!t) return NaN;
+      const limpo = t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t;
+      return parseFloat(limpo);
+    }
+
+    function validarAvulso() {
+      const nome = (document.getElementById("descricao_produtos").value || "").trim();
+      const preco = parsePrecoPtBr(document.getElementById("preco_oferta").value);
+      if (!nome || !(preco > 0)) {
+        definirStatusPreview("Preencha o Nome do Produto e um Preço 'Por' maior que zero.");
+        return false;
+      }
+      return true;
+    }
+
+    async function baixarAvulso() {
+      if (!validarAvulso()) return;
+      definirStatusPreview("Gerando PDF...");
+      const fd = montarFormDataBase();
+      preencherCamposAvulsoFormData(fd);
+
+      const res = await fetchAutenticado("/gerar_avulso", { method: "POST", body: fd });
+      if (!res) return;
+      if (!res.ok) {
+        definirStatusPreview("Erro ao gerar PDF: " + (await res.text()));
+        return;
+      }
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      // Salva com o nome do produto, como o servidor já envia
+      // (cartaz_<nome>.pdf); antes, o nome fixo "cartaz_avulso.pdf"
+      // sobrescrevia o nome do servidor.
+      const nomeProduto = (document.getElementById("descricao_produtos").value || "")
+        .trim().replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 60) || "avulso";
+      a.download = `cartaz_${nomeProduto}.pdf`;
+      a.click();
+      definirStatusPreview("PDF baixado");
+    }
+
+    async function imprimirAvulso() {
+      if (!validarAvulso()) return;
+      definirStatusPreview("Preparando impressão...");
+      const fd = montarFormDataBase();
+      preencherCamposAvulsoFormData(fd);
+
+      const res = await fetchAutenticado("/gerar_avulso", { method: "POST", body: fd });
+      if (!res) return;
+      if (!res.ok) {
+        definirStatusPreview("Erro na impressão: " + (await res.text()));
+        return;
+      }
+      const blob = await res.blob();
+      definirStatusPreview("Pronto para imprimir");
+      imprimirBlobPdf(blob);
+    }
+
+    function limparAvulso() {
+      restaurarFracionar();
+      restaurarDivididoPor();
+      ["descricao_produtos", "preco_normal", "preco_oferta", "unidade_medida",
+       "campo_extra", "observacao_extra", "limite_por_cliente", "validade"
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const obs = document.getElementById("observacao");
+      if (obs) obs.value = "ou até enquanto durar o estoque";
+      const formato = document.getElementById("formato");
+      if (formato) formato.value = "vertical";
+      const forma = document.getElementById("forma_valor");
+      if (forma) forma.value = "nenhuma";
+      const picker = document.getElementById("cor_forma_picker");
+      const hex = document.getElementById("cor_forma_hex");
+      if (picker) picker.value = "#FFD700";
+      if (hex) hex.value = "#FFD700";
+      marcarSwatchAtiva("#FFD700");
+      const fFile = document.getElementById("fundo_file");
+      if (fFile) fFile.value = "";
+      const primeiroFundo = (listaFundosDisponiveis[0] && (listaFundosDisponiveis[0].nome || listaFundosDisponiveis[0])) || "";
+      selecionarFundoPronto(primeiroFundo, false);
+      atualizarContadorNome();
+      agendarPreviewAvulso(150);
+      definirStatusPreview("Campos limpos");
+    }
+
+    function atualizarContadorNome() {
+      const el = document.getElementById("descricao_produtos");
+      const cont = document.getElementById("contador-nome");
+      if (el && cont) cont.textContent = `${el.value.length}/60`;
+    }
+
+    // Fracionar e Dividido por: dois seletores lado a lado, um ou outro.
+    // As frases vão para o campo de OBSERVAÇÃO EXTRA (entre o nome e
+    // o valor, no cartaz), e não para a Observação / Rodapé.
+    // - Fracionar: só ticar. Divide o preço "De" e o "Por" por 10 e
+    //   escreve "a cada 100g" na observação extra. Não abre campo nenhum.
+    //   Se o seletor já estiver marcado e o preço for digitado depois,
+    //   a divisão também é aplicada ao valor digitado (ao sair do campo).
+    // - Dividido por: ao ticar, abre o campo para digitar por quanto
+    //   dividir. O valor digitado continua no lugar da oferta (os
+    //   preços não mudam); só a observação extra recebe a frase
+    //   "nessa oferta sai R$ X por unidade", com o valor real dividido
+    //   pelo número digitado. Os valores originais são guardados para
+    //   voltar tudo ao desligar o seletor.
+    let fracionarOriginais = null;
+    let fracionarUltimoDividido = { de: "", por: "" };
+    let divididoPorObsOriginal = null;
+    let divididoPorFrase = "";
+
+    // Valores em centavos (número inteiro), para o arredondamento
+    // da divisão ser o de centavo para cima, sem erro de ponto
+    // flutuante (ex.: 29,90 / 4 = 7,48, e não 7,47).
+    function precoParaCentavos(texto) {
+      const n = parseFloat(String(texto).replace(/\./g, "").replace(",", "."));
+      return isNaN(n) ? null : Math.round(n * 100);
+    }
+
+    function centavosParaPrecoBR(centavos) {
+      return (centavos / 100).toFixed(2).replace(".", ",");
+    }
+
+    function campoObservacaoExtra() {
+      return document.getElementById("observacao_extra");
+    }
+
+    function restaurarFracionar() {
+      const chk = document.getElementById("fracionar");
+      if (chk) chk.checked = false;
+      const obsEl = campoObservacaoExtra();
+      if (fracionarOriginais) {
+        const deEl = document.getElementById("preco_normal");
+        const porEl = document.getElementById("preco_oferta");
+        if (deEl) deEl.value = fracionarOriginais.de;
+        if (porEl) porEl.value = fracionarOriginais.por;
+        if (obsEl && obsEl.value === "a cada 100g") obsEl.value = fracionarOriginais.obsOriginal;
+        fracionarOriginais = null;
+      }
+      fracionarUltimoDividido = { de: "", por: "" };
+    }
+
+    function restaurarDivididoPor() {
+      const chk = document.getElementById("dividido_por");
+      if (chk) chk.checked = false;
+      const opcoes = document.getElementById("dividido-por-opcoes");
+      if (opcoes) opcoes.style.display = "none";
+      const obsEl = campoObservacaoExtra();
+      if (divididoPorObsOriginal !== null && obsEl && obsEl.value === divididoPorFrase) {
+        obsEl.value = divididoPorObsOriginal;
+      }
+      divididoPorObsOriginal = null;
+      divididoPorFrase = "";
+    }
+
+    function dividirPrecoFracionar(el, chave) {
+      if (!el) return;
+      const cent = precoParaCentavos(el.value);
+      if (cent === null) return;
+      if (!fracionarOriginais) fracionarOriginais = { de: "", por: "", obsOriginal: "" };
+      fracionarOriginais[chave] = el.value;
+      const dividido = centavosParaPrecoBR(Math.round(cent / 10));
+      el.value = dividido;
+      fracionarUltimoDividido[chave] = dividido;
+    }
+
+    function aplicarFracionar() {
+      const chk = document.getElementById("fracionar");
+      const obsEl = campoObservacaoExtra();
+      if (!chk) return;
+      if (!chk.checked) {
+        restaurarFracionar();
+        agendarPreviewAvulso(200);
+        return;
+      }
+      restaurarDivididoPor();
+      if (!fracionarOriginais) {
+        fracionarOriginais = {
+          de: document.getElementById("preco_normal") ? document.getElementById("preco_normal").value : "",
+          por: document.getElementById("preco_oferta") ? document.getElementById("preco_oferta").value : "",
+          obsOriginal: obsEl ? obsEl.value : "",
+        };
+      }
+      dividirPrecoFracionar(document.getElementById("preco_normal"), "de");
+      dividirPrecoFracionar(document.getElementById("preco_oferta"), "por");
+      if (obsEl) obsEl.value = "a cada 100g";
+      agendarPreviewAvulso(200);
+    }
+
+    // Se o Fracionar já está marcado e o preço é digitado depois, a
+    // divisão é aplicada ao sair do campo. O valor já dividido não é
+    // dividido de novo (compara com o último valor dividido escrito).
+    function aplicarFracionarAoDigitarPreco() {
+      const chk = document.getElementById("fracionar");
+      if (!chk || !chk.checked) return;
+      const deEl = document.getElementById("preco_normal");
+      const porEl = document.getElementById("preco_oferta");
+      if (deEl && deEl.value !== fracionarUltimoDividido.de) dividirPrecoFracionar(deEl, "de");
+      if (porEl && porEl.value !== fracionarUltimoDividido.por) dividirPrecoFracionar(porEl, "por");
+      agendarPreviewAvulso(200);
+    }
+
+    function aplicarDivididoPor() {
+      const chk = document.getElementById("dividido_por");
+      const opcoes = document.getElementById("dividido-por-opcoes");
+      const divisorEl = document.getElementById("dividido_por_valor");
+      const obsEl = campoObservacaoExtra();
+      if (!chk) return;
+      if (opcoes) opcoes.style.display = chk.checked ? "block" : "none";
+      if (!chk.checked) {
+        restaurarDivididoPor();
+        agendarPreviewAvulso(200);
+        return;
+      }
+      restaurarFracionar();
+      if (divididoPorObsOriginal === null) {
+        divididoPorObsOriginal = obsEl ? obsEl.value : "";
+      }
+      const divisor = divisorEl ? (parseInt(divisorEl.value, 10) || 10) : 10;
+      const porEl = document.getElementById("preco_oferta");
+      const porCent = precoParaCentavos(porEl ? porEl.value : "");
+      if (porCent !== null && obsEl) {
+        divididoPorFrase = "nessa oferta sai R$ " + centavosParaPrecoBR(Math.round(porCent / divisor)) + " por unidade";
+        obsEl.value = divididoPorFrase;
+      }
+      agendarPreviewAvulso(200);
+    }
+
+    function montarFormDataPlanilha(codigosOverride = null) {
+      const fd = montarFormDataBase();
+      const pFile = document.getElementById("planilha_file").files[0];
+      if (pFile) fd.append("planilha", pFile);
+
+      const codigos = Array.isArray(codigosOverride) ? codigosOverride : obterCodigosSelecionados();
+      const primeiroCodigo = codigos[0] || "";
+      fd.append("codigo_produto", primeiroCodigo);
+      fd.append("codigos_produto", codigos.join(","));
+      fd.append("apenas_editados", codigos.length > 0 ? "true" : "false");
+      return fd;
+    }
+
+    async function gerarPdfParaCodigos(codigos) {
+      const blobs = [];
+      for (const codigo of codigos) {
+        const fd = montarFormDataPlanilha([codigo]);
+        const res = await fetchAutenticado("/gerar_unico", { method: "POST", body: fd });
+        if (!res) return null;
+        if (!res.ok) {
+          throw new Error(`Código ${codigo}: ${await res.text()}`);
+        }
+        blobs.push(await res.blob());
+      }
+      return blobs;
+    }
+
+    async function atualizarPreviewPlanilha() {
+      const pFile = document.getElementById("planilha_file").files[0];
+      if (!pFile) {
+        return alert("Selecione a planilha (.xlsx) primeiro.");
+      }
+      const codigos = obterCodigosSelecionados();
+      if (!codigos.length) {
+        return alert("Informe o código do produto editado/selecionado para gerar a prévia.");
+      }
+
+      definirStatusPreview(`Gerando prévia do código ${codigos[0]}...`);
+      const res = await fetchAutenticado("/preview", {
+        method: "POST",
+        body: montarFormDataPlanilha([codigos[0]]),
+      });
+      if (!res) return;
+      if (!res.ok) return mostrarErroPreview(await res.text());
+      mostrarImagemPreview(await res.blob());
+    }
+
+    async function baixarUnicoPlanilha() {
+      const pFile = document.getElementById("planilha_file").files[0];
+      if (!pFile) {
+        return alert("Selecione a planilha (.xlsx) primeiro.");
+      }
+      const codigos = obterCodigosSelecionados();
+      if (!codigos.length) {
+        return alert("Informe o código do produto editado/selecionado.");
+      }
+
+      try {
+        definirStatusPreview("Gerando PDF do(s) código(s)...");
+        const blobs = await gerarPdfParaCodigos(codigos);
+        if (!blobs || !blobs.length) return;
+
+        if (blobs.length === 1) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blobs[0]);
+          a.download = `cartaz_${codigos[0]}.pdf`;
+          a.click();
+        } else if (typeof JSZip !== "undefined") {
+          const zip = new JSZip();
+          blobs.forEach((b, i) => zip.file(`cartaz_${codigos[i]}.pdf`, b));
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(zipBlob);
+          a.download = "cartazes_editados.zip";
+          a.click();
+        }
+        definirStatusPreview("PDF pronto");
+      } catch (err) {
+        definirStatusPreview("Erro ao gerar PDF");
+        alert(err.message || "Erro ao gerar PDF.");
+      }
+    }
+
+    async function imprimirUnicoPlanilha() {
+      const pFile = document.getElementById("planilha_file").files[0];
+      if (!pFile) {
+        return alert("Selecione a planilha (.xlsx) primeiro.");
+      }
+      const codigos = obterCodigosSelecionados();
+      if (!codigos.length) {
+        return alert("Informe o código do produto editado/selecionado.");
+      }
+
+      try {
+        definirStatusPreview("Preparando impressão...");
+        const blobs = await gerarPdfParaCodigos(codigos);
+        if (!blobs || !blobs.length) return;
+        definirStatusPreview("Pronto para imprimir");
+        blobs.forEach((b) => imprimirBlobPdf(b));
+      } catch (err) {
+        definirStatusPreview("Erro na impressão");
+        alert(err.message || "Erro ao preparar impressão.");
+      }
+    }
+
+    async function imprimirTodosPlanilha() {
+      const pFile = document.getElementById("planilha_file").files[0];
+      if (!pFile) {
+        return alert("Selecione a planilha (.xlsx) primeiro.");
+      }
+
+      const codigosEditados = obterCodigosSelecionados();
+      if (codigosEditados.length > 0) {
+        return imprimirUnicoPlanilha();
+      }
+
+      const confirmar = confirm("Nenhum código foi informado. Deseja realmente gerar e imprimir TODOS os itens da planilha?");
+      if (!confirmar) return;
+
+      definirStatusPreview("Gerando e preparando todos os cartazes...");
+      const res = await fetchAutenticado("/gerar", { method: "POST", body: montarFormDataPlanilha([]) });
+      if (!res) return;
+      if (!res.ok) {
+        definirStatusPreview("Erro na impressão");
+        return alert(await res.text());
+      }
+
+      const zipBlob = await res.blob();
+
+      if (typeof JSZip !== "undefined") {
+        try {
+          const zip = await JSZip.loadAsync(zipBlob);
+          const pdfEntry =
+            zip.file("todos_os_cartazes.pdf") ||
+            Object.values(zip.files).find((f) => !f.dir && f.name.toLowerCase().endsWith(".pdf"));
+
+          if (pdfEntry) {
+            const pdfBytes = await pdfEntry.async("blob");
+            definirStatusPreview("Pronto para imprimir lote");
+            imprimirBlobPdf(new Blob([pdfBytes], { type: "application/pdf" }));
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = "cartazes.zip";
+      a.click();
+      definirStatusPreview("ZIP baixado");
+    }
+
+    async function baixarLoteZip() {
+      const pFile = document.getElementById("planilha_file").files[0];
+      if (!pFile) {
+        return alert("Selecione a planilha (.xlsx) primeiro.");
+      }
+
+      const codigosEditados = obterCodigosSelecionados();
+      if (codigosEditados.length > 0) {
+        return baixarUnicoPlanilha();
+      }
+
+      const res = await fetchAutenticado("/gerar", { method: "POST", body: montarFormDataPlanilha([]) });
+      if (!res) return;
+      if (!res.ok) return alert(await res.text());
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cartazes.zip";
+      a.click();
+    }
+
+    document.getElementById("preview-box").addEventListener("click", () => {
+      if (abaAtual !== "avulso") return;
+      const nomes = listaFundosDisponiveis
+        .map((f) => (typeof f === "string" ? f : f.nome))
+        .filter(Boolean);
+      if (!nomes.length) return;
+      const atual = document.getElementById("fundo_preset").value;
+      const idx = nomes.indexOf(atual);
+      const proximo = nomes[(idx + 1) % nomes.length];
+      selecionarFundoPronto(proximo, true);
+    });
+
+    document.getElementById("fundo_preset").addEventListener("change", (e) => {
+      selecionarFundoPronto(e.target.value, true);
+    });
+
+    document.getElementById("fundo_file").addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        if (e.target.files[0].size > 5 * 1024 * 1024) {
+          alert("A imagem de fundo passa de 5 MB. Envie um arquivo menor.");
+          e.target.value = "";
+          return;
+        }
+        document.getElementById("fundo_preset").value = "";
+        marcarFundoAtivo("");
+      }
+      notificarMudancaEstilo();
+    });
+
+    document.getElementById("codigo_produto").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        atualizarPreviewPlanilha();
+      }
+    });
+
+    const pickerCor = document.getElementById("cor_forma_picker");
+    const inputHexCor = document.getElementById("cor_forma_hex");
+
+    pickerCor.addEventListener("change", () => {
+      const val = pickerCor.value.toUpperCase();
+      inputHexCor.value = val;
+      marcarSwatchAtiva(val);
+      notificarMudancaEstilo();
+    });
+
+    inputHexCor.addEventListener("input", () => {
+      const raw = inputHexCor.value.trim();
+      const comHash = raw.startsWith("#") ? raw : "#" + raw;
+      if (/^#[0-9a-fA-F]{6}$/.test(comHash)) {
+        pickerCor.value = comHash;
+        marcarSwatchAtiva(comHash);
+        notificarMudancaEstilo();
+      }
+    });
+
+    [
+      "descricao_produtos",
+      "preco_normal",
+      "preco_oferta",
+      "unidade_medida",
+      "campo_extra",
+      "observacao_extra",
+      "limite_por_cliente",
+      "validade",
+      "observacao",
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", () => {
+          if (id === "descricao_produtos") atualizarContadorNome();
+          agendarPreviewAvulso(450);
+        });
+        el.addEventListener("change", () => agendarPreviewAvulso(200));
+      }
+    });
+    atualizarContadorNome();
+
+    document.getElementById("formato").addEventListener("change", () => {
+      renderizarGradeFundos(listaFundosDisponiveis);
+      notificarMudancaEstilo();
+    });
+
+    const fracionarChk = document.getElementById("fracionar");
+    if (fracionarChk) fracionarChk.addEventListener("change", aplicarFracionar);
+    const divididoPorChk = document.getElementById("dividido_por");
+    if (divididoPorChk) divididoPorChk.addEventListener("change", aplicarDivididoPor);
+    const divididoPorVal = document.getElementById("dividido_por_valor");
+    if (divididoPorVal) divididoPorVal.addEventListener("input", aplicarDivididoPor);
+    const precoOfertaEl = document.getElementById("preco_oferta");
+    if (precoOfertaEl) precoOfertaEl.addEventListener("input", () => {
+      const dp = document.getElementById("dividido_por");
+      if (dp && dp.checked) aplicarDivididoPor();
+    });
+    const precoNormalEl = document.getElementById("preco_normal");
+    if (precoNormalEl) precoNormalEl.addEventListener("change", aplicarFracionarAoDigitarPreco);
+    if (precoOfertaEl) precoOfertaEl.addEventListener("change", aplicarFracionarAoDigitarPreco);
+
+    document.getElementById("forma_valor").addEventListener("change", notificarMudancaEstilo);
+
+    montarPlanilhaCores();
+    carregarFundos().finally(() => {
+      atualizarPreviewAvulso();
+    });
+  </script>
+</body>
+</html>
+
       --header-h: 58px;
       --footer-h: 36px;
     }
