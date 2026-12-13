@@ -447,7 +447,7 @@
   </footer>
 
   <script>
-    const FUNDO_PADRAO = "oferta clube de vantagem logo.png";
+    const FUNDO_PADRAO = "ofertas.png";
     const ROTA_IMAGEM_FUNDO = "/fundos/";
     const ROTAS_ALTERNATIVAS_FUNDO = [
       "/fundos/",
@@ -1373,6 +1373,30 @@
     if (precoOfertaEl) precoOfertaEl.addEventListener("change", aplicarFracionarAoDigitarPreco);
 
     document.getElementById("forma_valor").addEventListener("change", notificarMudancaEstilo);
+
+    // Dados vindos de outro sistema no endereço (ex.: Validade
+    // Certa, botão "Gerar cartaz"): ?produto=...&preco=...&preco_de=...
+    // Preenche os campos do cartaz avulso antes da primeira prévia.
+    (function preencherDaUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const produto = (params.get("produto") || "").trim();
+      const formatarPreco = (valor) => {
+        const n = Number(String(valor || "").replace(",", "."));
+        return Number.isFinite(n) && n > 0 ? n.toFixed(2).replace(".", ",") : "";
+      };
+      if (produto) {
+        const campoNome = document.getElementById("descricao_produtos");
+        if (campoNome) {
+          campoNome.value = produto.slice(0, 120);
+          const contador = document.getElementById("contador-nome");
+          if (contador) contador.textContent = campoNome.value.length + "/60";
+        }
+      }
+      const oferta = formatarPreco(params.get("preco"));
+      if (oferta) document.getElementById("preco_oferta").value = oferta;
+      const normal = formatarPreco(params.get("preco_de"));
+      if (normal) document.getElementById("preco_normal").value = normal;
+    })();
 
     montarPlanilhaCores();
     carregarFundos().finally(() => {
