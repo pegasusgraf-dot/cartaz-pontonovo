@@ -447,7 +447,11 @@
   </footer>
 
   <script>
-    const FUNDO_PADRAO = "ofertas.png";
+    // Fundo que já vem selecionado ao abrir o gerador. Se ele não
+    // estiver na lista de fundos prontos, cai para o ofertas.png e,
+    // em último caso, para o primeiro fundo disponível.
+    const FUNDO_PADRAO = "oferta clube de vantagem.png";
+    const FUNDO_RESERVA = "ofertas.png";
     const ROTA_IMAGEM_FUNDO = "/fundos/";
     const ROTAS_ALTERNATIVAS_FUNDO = [
       "/fundos/",
@@ -718,10 +722,29 @@
       } catch (e) {}
 
       // Não inventar fundo: se o fundo padrão não veio da API, ele não
-      // entra na lista — usa-se o primeiro fundo disponível.
+      // entra na lista — usa-se o fundo reserva ou o primeiro disponível.
       renderizarGradeFundos(listaFundosDisponiveis);
 
-      const fundoInicial = nomes.includes(FUNDO_PADRAO) ? FUNDO_PADRAO : (nomes[0] || "");
+      // Fundo pedido no endereço (ex.: Validade Certa manda
+      // fundo=Próximo ao vencimento.jpg) tem prioridade sobre o padrão.
+      // A comparação ignora maiúsculas e acentos, para não falhar por
+      // diferença de digitação no nome do arquivo.
+      const normalizarNome = (s) => String(s || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().trim();
+      const acharFundo = (procurado) => {
+        if (!procurado) return "";
+        if (nomes.includes(procurado)) return procurado;
+        const alvo = normalizarNome(procurado);
+        return nomes.find((n) => normalizarNome(n) === alvo) || "";
+      };
+      const fundoDaUrl = acharFundo(
+        new URLSearchParams(window.location.search).get("fundo")
+      );
+      const fundoInicial = fundoDaUrl
+        || acharFundo(FUNDO_PADRAO)
+        || acharFundo(FUNDO_RESERVA)
+        || nomes[0] || "";
       selecionarFundoPronto(fundoInicial, false);
     }
 
