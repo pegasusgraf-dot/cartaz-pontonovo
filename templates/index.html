@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gerador de Cartaz SyncStore</title>
+  <title>Gerador de Cartaz SyncSorte</title>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     :root {
@@ -271,7 +271,7 @@
 </head>
 <body class="modo-avulso">
   <header>
-    <div class="titulo">Gerador de Cartaz SyncStore</div>
+    <div class="titulo">Gerador de Cartaz SyncSorte</div>
     <div class="acoes">
       <span>{{ usuario }}</span>
       <a href="/logout">Sair</a>
@@ -801,7 +801,7 @@
       definirStatusPreview("Erro na prévia");
     }
 
-    function agendarPreviewAvulso(delayMs = 450) {
+    function agendarPreviewAvulso(delayMs = 900) {
       if (abaAtual !== "avulso") return;
       clearTimeout(timerPreviewAvulso);
       definirStatusPreview("Digitando...");
@@ -1368,7 +1368,7 @@
       if (el) {
         el.addEventListener("input", () => {
           if (id === "descricao_produtos") atualizarContadorNome();
-          agendarPreviewAvulso(450);
+          agendarPreviewAvulso(900);
         });
         el.addEventListener("change", () => agendarPreviewAvulso(200));
       }
