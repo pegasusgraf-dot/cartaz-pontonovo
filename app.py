@@ -1721,7 +1721,10 @@ def api_listar_fundos():
 @login_obrigatorio_rota
 def servir_fundo_pasta(filename):
     nome_limpo = os.path.basename(filename)
-    return send_from_directory(os.path.abspath(PASTA_FUNDOS), nome_limpo)
+    resposta = send_from_directory(os.path.abspath(PASTA_FUNDOS), nome_limpo, conditional=True)
+    # Fundo nao muda: navegador guarda e nao baixa de novo a cada abertura.
+    resposta.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return resposta
 
 
 @app.route("/preview", methods=["POST"])
@@ -1794,11 +1797,11 @@ def preview():
 
         doc = fitz.open(stream=pdf_buffer.read(), filetype="pdf")
         page = doc.load_page(0)
-        pix = page.get_pixmap(dpi=110)
+        pix = page.get_pixmap(dpi=60)
         doc.close()
-        img_byte_arr = io.BytesIO(pix.tobytes("png"))
+        img_byte_arr = io.BytesIO(pix.tobytes("jpeg", jpg_quality=65))
         img_byte_arr.seek(0)
-        return send_file(img_byte_arr, mimetype="image/png")
+        return send_file(img_byte_arr, mimetype="image/jpeg")
 
     except Exception as e:
         return str(e), 500
@@ -1881,11 +1884,11 @@ def preview_avulso():
 
         doc = fitz.open(stream=pdf_buffer.read(), filetype="pdf")
         page = doc.load_page(0)
-        pix = page.get_pixmap(dpi=115)
+        pix = page.get_pixmap(dpi=60)
         doc.close()
-        img_byte_arr = io.BytesIO(pix.tobytes("png"))
+        img_byte_arr = io.BytesIO(pix.tobytes("jpeg", jpg_quality=65))
         img_byte_arr.seek(0)
-        return send_file(img_byte_arr, mimetype="image/png")
+        return send_file(img_byte_arr, mimetype="image/jpeg")
 
     except Exception as e:
         return f"Erro ao gerar prévia do cartaz: {str(e)}", 500
